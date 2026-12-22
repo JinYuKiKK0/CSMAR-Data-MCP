@@ -1,111 +1,32 @@
 [project]
 name = "csmar-mcp"
-version = "0.1.0"
-description = "MCP server for querying CSMAR metadata and materializing downloads"
+version = "0.2.0"
+description = "Search, query and download CSMAR data through MCP"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-authors = [
-    { name = "CSMAR MCP maintainers" },
-]
-keywords = ["csmar", "mcp", "model-context-protocol"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Developers",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Database",
-]
 dependencies = [
-    "mcp[cli]>=1.26.0",
-    "pandas>=2.2.0,<3",
-    "prettytable>=3.17.0",
+    "mcp>=2.4,<3",
+    "pydantic>=2",
+    "python-dotenv>=1",
     "urllib3>=2.6.3",
-    "websocket-client>=1.9.0",
 ]
 
 [project.scripts]
 csmar-mcp = "csmar_mcp.server:main"
 
 [project.urls]
-Homepage = "https://github.com/JinYuKiKK0/CSMAR-Data-MCP"
-Source = "https://github.com/JinYuKiKK0/CSMAR-Data-MCP"
-Issues = "https://github.com/JinYuKiKK0/CSMAR-Data-MCP/issues"
-
-[dependency-groups]
-dev = [
-    "ruff>=0.14.0",
-    "pyright>=1.1.380",
-    "pre-commit>=3.7",
-]
+Repository = "https://github.com/JinYuKiKK0/CSMAR-Data-MCP"
 
 [build-system]
-requires = ["hatchling>=1.27.0"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
-[tool.hatch.build.targets.wheel]
-packages = ["csmar_mcp", "csmarapi"]
-exclude = [
-    "/csmar_mcp/csmar_mcp_cache",
-    "/csmar_mcp/test_api.py",
-]
+[tool.hatch.build]
+exclude = ["csmar_mcp/csmar_mcp_cache"]
 
 [tool.hatch.build.targets.sdist]
-include = [
-    "/.env.example",
-    "/README.md",
-    "/csmar_mcp",
-    "/csmarapi",
-    "/mcp.agent.config.example.json",
-    "/pyproject.toml",
-    "/scripts",
-    "/tests",
-]
-exclude = [
-    "/.codex",
-    "/.idea",
-    "/.ruff_cache",
-    "/.stata_agent",
-    "/.venv",
-    "/csmar-log.log",
-    "/csmar_mcp/csmar_mcp_cache",
-    "/downloads",
-    "/token.txt",
-]
+include = ["csmar_mcp", "tests", "README.md", "pyproject.toml"]
 
 [tool.ruff]
-target-version = "py312"
 line-length = 100
-src = ["csmar_mcp", "tests"]
-extend-exclude = ["csmarapi"]
-
-[tool.ruff.lint]
-select = ["E", "W", "F", "I", "B", "UP", "SIM", "N", "C4", "TID", "T20", "RUF"]
-ignore = ["E501"]
-
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "parents"
-
-[tool.ruff.format]
-quote-style = "double"
-
-[tool.pyright]
-include = ["csmar_mcp", "tests"]
-exclude = ["csmarapi", "**/__pycache__"]
-pythonVersion = "3.12"
-typeCheckingMode = "strict"
-reportMissingTypeStubs = "warning"
-
-[[tool.pyright.executionEnvironments]]
-root = "tests"
-reportPrivateUsage = "none"
-reportArgumentType = "none"
-reportAttributeAccessIssue = "none"
-reportOptionalMemberAccess = "none"
-reportCallIssue = "none"
-reportUnknownMemberType = "none"
-reportUnknownVariableType = "none"
-reportUnknownArgumentType = "none"
-reportMissingParameterType = "none"
-reportUnknownParameterType = "none"

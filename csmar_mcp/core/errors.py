@@ -1,25 +1,13 @@
-from __future__ import annotations
+import json
 
-from typing import Any
+from mcp.server.mcpserver.exceptions import ToolError
 
 
-class CsmarError(Exception):
-    def __init__(
-        self,
-        error_code: str,
-        message: str,
-        *,
-        hint: str | None = None,
-        upstream_code: int | None = None,
-        retry_after_seconds: int | None = None,
-        suggested_args_patch: dict[str, Any] | None = None,
-        raw_message: str | None = None,
-    ) -> None:
-        super().__init__(message)
-        self.error_code = error_code
-        self.message = message
-        self.hint = hint
-        self.upstream_code = upstream_code
-        self.retry_after_seconds = retry_after_seconds
-        self.suggested_args_patch = suggested_args_patch
-        self.raw_message = raw_message
+class CsmarError(ToolError):
+    def __init__(self, code: str, hint: str, **details):
+        self.code = code
+        self.payload = {"code": code, "hint": hint, **details}
+        super().__init__(hint)
+
+    def __str__(self):
+        return json.dumps(self.payload, ensure_ascii=False, separators=(",", ":"))

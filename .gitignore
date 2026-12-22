@@ -12,3 +12,5 @@ notes/
 .stata_agent/
 csmar_mcp/csmar_mcp_cache/
 .env
+dist/
+.ruff_cache/

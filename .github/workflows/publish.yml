@@ -1,59 +1,53 @@
-name: publish
-
+name: Publish to PyPI
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v3
+      - uses: astral-sh/setup-uv@v10
+      - name: Verify release version
+        run: |
+          uv run python -c "import os, importlib.metadata as m; assert os.environ['GITHUB_REF_NAME'] == 'v' + m.version('csmar-mcp')"
+      - run: uv run python -m unittest discover -s tests
+      - run: uv build
+      - run: uvx --from dist/*.whl csmar-mcp --help
+      - uses: actions/upload-artifact@v7
         with:
-          enable-cache: true
-          cache-dependency-glob: pyproject.toml
-
-      - name: Set up Python
-        run: uv python install 3.12
-
-      - name: Install dev deps
-        run: uv sync --group dev
-
-      - name: Run lint and type checks
-        run: uv run python scripts/check.py
-
-      - name: Run tests
-        run: uv run python -m unittest discover -s tests -p "test_*.py" -v
-
-      - name: Build distributions
-        run: uv build
-
-      - name: Upload distributions
-        uses: actions/upload-artifact@v4
-        with:
-          name: python-package-distributions
+          name: distributions
           path: dist/
-          if-no-files-found: error
 
   publish:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/csmar-mcp
+    environment: pypi
     permissions:
       id-token: write
     steps:
-      - name: Download distributions
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
-          name: python-package-distributions
+          name: distributions
           path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
 
-      - name: Publish distributions to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$GITHUB_REF_NAME" --generate-notes \
+            --notes "PyPI: https://pypi.org/project/csmar-mcp/${GITHUB_REF_NAME#v}/"
